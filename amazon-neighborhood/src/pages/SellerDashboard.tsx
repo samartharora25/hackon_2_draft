@@ -10,6 +10,16 @@ import { ConditionBadge } from '../components/ui/Badge'
 import { analyzeReturn, type ReturnAnalysis } from '../lib/productFit'
 import aiCache from '../data/ai_cache.json'
 import seedListings from '../data/seed_listings.json'
+// ── AGX AI Features (non-destructive injection) ───────────────────────────
+import {
+  F1ListingAccuracyScore,
+  F2ReturnRiskBadge,
+  F3AITriageDashboard,
+  F5BuyerReturnPhotoZone,
+  F6SellerHealthCard,
+  F7ListingMirrorBadge,
+  AGXMasterToggle,
+} from '../components/seller/AGXAIFeatures'
 
 // ── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -72,6 +82,8 @@ export function SellerDashboard() {
   const [sortBy, setSortBy] = useState('Sales: Highest on top')
   const [searchQuery, setSearchQuery] = useState('')
   const [bulkListed, setBulkListed] = useState(false)
+  // AGX: master AI features toggle
+  const [agxEnabled, setAgxEnabled] = useState(true)
 
   const clusters = (aiCache as Record<string, { clusters?: unknown[] }> & { seller_returns?: { clusters: unknown[] } }).seller_returns?.clusters || []
 
@@ -164,6 +176,10 @@ export function SellerDashboard() {
 
           {/* Right icons */}
           <div className="flex items-center gap-3 text-sm">
+            {/* AGX F7: Listing Mirror Badge — injected next to nav icons */}
+            {agxEnabled && <F7ListingMirrorBadge />}
+            {/* AGX Master Toggle */}
+            <AGXMasterToggle enabled={agxEnabled} onToggle={() => setAgxEnabled(e => !e)} />
             <button className="text-white hover:text-gray-300" aria-label="Mail">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
@@ -414,6 +430,10 @@ export function SellerDashboard() {
                       <button className="mt-1 text-[10px] text-[#008296] border border-[#008296] rounded px-2 py-0.5 hover:bg-[#f0fafa]">
                         ▼ Variation Family Details
                       </button>
+                      {/* AGX F1: Listing Accuracy Score — injected below title */}
+                      {agxEnabled && <F1ListingAccuracyScore item={item} />}
+                      {/* AGX F2: Return Risk Badge — injected below F1 */}
+                      {agxEnabled && <F2ReturnRiskBadge item={item} />}
                     </div>
                   </div>
 
@@ -475,6 +495,14 @@ export function SellerDashboard() {
         {/* ═══════════ TAB: AI Return Analysis ═══════════ */}
         {activeTab === 'returns_ai' && (
           <div className="space-y-4">
+            {/* AGX F5: Buyer Vision Return Flow — injected at top of returns tab */}
+            {agxEnabled && (
+              <div className="bg-white rounded border border-gray-200 p-5">
+                <h3 className="font-bold text-[#0F1111] text-sm mb-2">Buyer Return Photo Verification</h3>
+                <p className="text-xs text-gray-500 mb-1">AI validates buyer photos against their stated return reason to reduce fraudulent returns.</p>
+                <F5BuyerReturnPhotoZone returnReason="Not as described" />
+              </div>
+            )}
             <div className="bg-white rounded border border-gray-200 p-5">
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-10 h-10 rounded bg-[#232F3E] flex items-center justify-center flex-shrink-0">
@@ -597,6 +625,8 @@ export function SellerDashboard() {
         {/* ═══════════ TAB: Bulk Re-list ═══════════ */}
         {activeTab === 'bulk' && (
           <div>
+            {/* AGX F3 + F4: AI Triage Kanban + Dynamic Relisting — injected at top of bulk tab */}
+            {agxEnabled && <F3AITriageDashboard items={items} />}
             <div className="bg-white border border-gray-200 rounded p-5 mb-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -720,6 +750,9 @@ export function SellerDashboard() {
                 </div>
                 <div className="absolute inset-0 opacity-20 bg-gradient-to-br from-transparent to-[#008296]" />
               </div>
+
+              {/* AGX F6: Seller Return Health Score — appended to metrics row */}
+              {agxEnabled && <F6SellerHealthCard />}
 
               {/* List Globally */}
               <div className="bg-[#232F3E] rounded shadow-sm p-4 text-white lg:col-span-1 relative overflow-hidden">

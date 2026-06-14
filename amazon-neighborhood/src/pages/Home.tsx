@@ -83,15 +83,15 @@ function ProductCard({ product }: { product: (typeof ALL_PRODUCTS)[0] }) {
   return (
     <div className="bg-white rounded-sm shadow-sm p-4 flex flex-col h-full">
       {/* Image */}
-      <Link to="/neighborhood" className="block mb-3">
+      <Link to={`/product/${product.id}`} className="block mb-3">
         <img src={product.image} alt={product.title} className="w-full h-40 object-contain mx-auto" loading="lazy" />
       </Link>
 
       {/* Details */}
       <div className="flex-1">
-        <h3 className="text-sm text-[#0F1111] line-clamp-2 hover:text-[#007185] cursor-pointer leading-snug">
+        <Link to={`/product/${product.id}`} className="text-sm text-[#0F1111] line-clamp-2 hover:text-[#007185] cursor-pointer leading-snug block">
           {product.title}
-        </h3>
+        </Link>
         <Stars rating={product.rating} count={product.reviews} />
         <div className="mt-1.5">
           <span className="text-lg font-bold text-[#0F1111]">₹{product.price.toLocaleString('en-IN')}</span>
@@ -112,7 +112,7 @@ function ProductCard({ product }: { product: (typeof ALL_PRODUCTS)[0] }) {
         <button onClick={handleAddToCart} className="flex-1 bg-[#FFD814] hover:bg-[#f7ca00] border border-[#FCD200] text-[#0F1111] font-medium text-sm py-2 rounded-sm transition-colors">
           Add to Cart
         </button>
-        <button onClick={() => user ? navigate('/neighborhood') : navigate('/login')} className="flex-1 bg-[#FFA41C] hover:bg-[#fa8900] border border-[#FF8F00] text-[#0F1111] font-medium text-sm py-2 rounded-sm transition-colors">
+        <button onClick={() => navigate(`/product/${product.id}`)} className="flex-1 bg-[#FFA41C] hover:bg-[#fa8900] border border-[#FF8F00] text-[#0F1111] font-medium text-sm py-2 rounded-sm transition-colors">
           Buy Now
         </button>
       </div>

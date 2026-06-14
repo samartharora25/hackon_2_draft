@@ -7,8 +7,10 @@ import { Navbar } from './components/layout/Navbar'
 import { BottomNav } from './components/layout/BottomNav'
 import { Home } from './pages/Home'
 import { Neighborhood } from './pages/Neighborhood'
+import { VocalForLocal } from './pages/VocalForLocal'
 import { ListItem } from './pages/ListItem'
 import { ListingDetail } from './pages/ListingDetail'
+import { ProductDetail } from './pages/ProductDetail'
 import { Checkout } from './pages/Checkout'
 import { GreenWalletPage } from './pages/GreenWalletPage'
 import { SellerDashboard } from './pages/SellerDashboard'
@@ -38,6 +40,8 @@ function AppLayout() {
         <Route path="/login"                     element={<LoginPage />} />
         <Route path="/neighborhood"              element={<Neighborhood />} />
         <Route path="/neighborhood/listing/:id"  element={<ListingDetail />} />
+        <Route path="/product/:id"               element={<ProductDetail />} />
+        <Route path="/vocal-for-local"            element={<VocalForLocal />} />
 
         {/* ── Protected routes (require login) ── */}
         <Route path="/neighborhood/list"         element={<ProtectedRoute><ListItem /></ProtectedRoute>} />

@@ -13,7 +13,6 @@ const TABS = [
   { id: 'refurbish', label: 'Refurbish' },
   { id: 'donate',    label: 'Donate' },
   { id: 'exchange',  label: 'Exchange' },
-  { id: 'local',     label: 'Vocal for Local' },
 ]
 
 type ChatFilters = {
@@ -143,6 +142,9 @@ export function Neighborhood() {
   const [chatSentence, setChatSentence] = useState('')
   const [sortBy, setSortBy] = useState<'relevance' | 'price_low' | 'price_high' | 'popularity'>('relevance')
   const [primeOnly, setPrimeOnly] = useState(false)
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [filterCategory, setFilterCategory] = useState('')
+  const [filterCondition, setFilterCondition] = useState('')
 
   const { lat, lng, permission, loading, area, accuracy, requestLocation } = useLocation()
 
@@ -184,19 +186,14 @@ export function Neighborhood() {
   return (
     <div className="min-h-screen bg-white">
 
-      {/* ── Dark-green hero ── */}
-      <div className="bg-[#0a6245] text-white px-5 pt-5 pb-0">
-        <div className="max-w-screen-2xl mx-auto">
-          <div className="flex items-center gap-2 mb-1">
-            <svg className="w-4 h-4 opacity-80" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-            </svg>
-            <span className="text-xs font-semibold uppercase tracking-widest opacity-80">Amazon Neighbourhood</span>
-          </div>
-          <h1 className="text-3xl font-bold leading-tight mb-1">Trusted local commerce</h1>
-          <p className="text-sm opacity-75 mb-5">
-            Within walking distance. AI graded. Product Passport. Escrow handoff.
-          </p>
+      {/* ── Hero Banner ── */}
+      <div className="w-full bg-[#0a6245]" style={{ height: '300px' }}>
+        <img 
+          src="/neighborhood-banner.png" 
+          alt="Amazon Neighborhood banner" 
+          style={{ width: '100%', height: '100%', display: 'block' }}
+        />
+        <div className="max-w-screen-2xl mx-auto px-5 py-5">
           {/* Chatbar with voice */}
           <NeighborhoodChatbar onResults={handleChatResults} />
         </div>
@@ -216,29 +213,8 @@ export function Neighborhood() {
           />
 
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            {/* Radius + tabs */}
+            {/* Listing-type tabs */}
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-sm text-gray-500 mr-1">Within</span>
-
-              {RADIUS_PRESETS.map(r => (
-                <button
-                  key={r}
-                  onClick={() => setRadius(r)}
-                  aria-pressed={radius === r}
-                  className={`px-3 py-1 rounded-full text-sm font-medium border transition-colors ${
-                    radius === r
-                      ? 'bg-[#FF9900] border-[#FF9900] text-white font-bold'
-                      : 'border-gray-300 text-gray-700 hover:border-gray-400 bg-white'
-                  }`}
-                >
-                  {r} km
-                </button>
-              ))}
-
-              <CustomRadiusButton value={radius} onSet={setRadius} />
-
-              <div className="w-px h-5 bg-gray-300 mx-1" />
-
               {TABS.map(t => (
                 <button
                   key={t.id}
@@ -279,6 +255,73 @@ export function Neighborhood() {
                 <option value="price_high">Price: High to Low</option>
                 <option value="popularity">Popularity</option>
               </select>
+
+              {/* Filter button + dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => setFilterOpen(o => !o)}
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border transition-colors ${
+                    (filterCategory || filterCondition)
+                      ? 'bg-[#0a6245] border-[#0a6245] text-white'
+                      : 'border-gray-300 text-gray-700 hover:border-gray-400 bg-white'
+                  }`}
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z" />
+                  </svg>
+                  Filter{(filterCategory || filterCondition) ? ' ●' : ''}
+                </button>
+
+                {filterOpen && (
+                  <div className="absolute top-full right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-xl p-4 z-50 w-56">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm font-bold text-gray-800">Filters</span>
+                      {(filterCategory || filterCondition) && (
+                        <button
+                          onClick={() => { setFilterCategory(''); setFilterCondition('') }}
+                          className="text-xs text-[#CC0C39] hover:underline"
+                        >Clear all</button>
+                      )}
+                    </div>
+
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Category</p>
+                    <select
+                      value={filterCategory}
+                      onChange={e => setFilterCategory(e.target.value)}
+                      className="w-full text-sm border border-gray-200 rounded-lg px-2 py-1.5 mb-3 focus:outline-none focus:ring-1 focus:ring-[#0a6245] text-gray-700"
+                    >
+                      <option value="">All Categories</option>
+                      <option value="electronics">Electronics</option>
+                      <option value="furniture">Furniture</option>
+                      <option value="clothing">Clothing</option>
+                      <option value="books">Books</option>
+                      <option value="appliances">Appliances</option>
+                      <option value="sports">Sports & Outdoors</option>
+                      <option value="toys">Toys & Games</option>
+                    </select>
+
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Condition</p>
+                    <select
+                      value={filterCondition}
+                      onChange={e => setFilterCondition(e.target.value)}
+                      className="w-full text-sm border border-gray-200 rounded-lg px-2 py-1.5 mb-3 focus:outline-none focus:ring-1 focus:ring-[#0a6245] text-gray-700"
+                    >
+                      <option value="">Any Condition</option>
+                      <option value="new">New</option>
+                      <option value="like_new">Like New</option>
+                      <option value="good">Good</option>
+                      <option value="fair">Fair</option>
+                    </select>
+
+                    <button
+                      onClick={() => setFilterOpen(false)}
+                      className="w-full bg-[#0a6245] text-white text-sm font-semibold py-1.5 rounded-lg hover:bg-[#085436] transition-colors"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Count */}
